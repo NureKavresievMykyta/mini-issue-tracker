@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from app import database as db
 from app.errors import IssueNotFound
-from app.schemas import IssueCreate
+from app.schemas import CommentCreate, IssueCreate
 
 
 def now_utc() -> str:
@@ -33,3 +33,16 @@ def get_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
 
 def list_issues(conn: sqlite3.Connection) -> list[dict]:
     return db.fetch_issues(conn)
+
+
+def add_comment(conn: sqlite3.Connection, issue_id: int, data: CommentCreate) -> dict:
+    """BR-05: коментувати можна будь-яку наявну заявку, зокрема CLOSED."""
+    get_issue(conn, issue_id)  # ER-01
+    with conn:
+        comment_id = db.insert_comment(conn, issue_id, data.author_id, data.text, now_utc())
+    return db.fetch_comment(conn, comment_id)
+
+
+def list_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
+    get_issue(conn, issue_id)  # ER-01
+    return db.fetch_comments(conn, issue_id)

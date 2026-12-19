@@ -88,3 +88,26 @@ def fetch_issue(conn: sqlite3.Connection, issue_id: int) -> dict | None:
 def fetch_issues(conn: sqlite3.Connection) -> list[dict]:
     """BR-08: за часом створення, далі за id (D-09)."""
     return [dict(r) for r in conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues ORDER BY created_at, id")]
+
+
+COMMENT_COLUMNS = "id, issue_id, author_id, text, created_at"
+
+
+def insert_comment(conn: sqlite3.Connection, issue_id: int, author_id: int, text: str, created_at: str) -> int:
+    cur = conn.execute(
+        "INSERT INTO comments (issue_id, author_id, text, created_at) VALUES (?, ?, ?, ?)",
+        (issue_id, author_id, text, created_at),
+    )
+    return cur.lastrowid
+
+
+def fetch_comment(conn: sqlite3.Connection, comment_id: int) -> dict:
+    return dict(conn.execute(f"SELECT {COMMENT_COLUMNS} FROM comments WHERE id = ?", (comment_id,)).fetchone())
+
+
+def fetch_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
+    """BR-08: лише коментарі цієї заявки, за часом створення, далі за id."""
+    rows = conn.execute(
+        f"SELECT {COMMENT_COLUMNS} FROM comments WHERE issue_id = ? ORDER BY created_at, id", (issue_id,)
+    )
+    return [dict(r) for r in rows]

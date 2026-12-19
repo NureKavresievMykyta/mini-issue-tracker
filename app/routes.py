@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 
 from app import services
 from app.database import connect
-from app.schemas import IssueCreate
+from app.schemas import CommentCreate, IssueCreate
 
 router = APIRouter()
 
@@ -39,3 +39,13 @@ def list_issues(conn=Depends(get_conn)) -> list[dict]:
 @router.get("/issues/{issue_id}")
 def get_issue(issue_id: int, conn=Depends(get_conn)) -> dict:
     return services.get_issue(conn, issue_id)
+
+
+@router.post("/issues/{issue_id}/comments", status_code=status.HTTP_201_CREATED)
+def add_comment(issue_id: int, data: CommentCreate, conn=Depends(get_conn)) -> dict:
+    return services.add_comment(conn, issue_id, data)
+
+
+@router.get("/issues/{issue_id}/comments")
+def list_comments(issue_id: int, conn=Depends(get_conn)) -> list[dict]:
+    return services.list_comments(conn, issue_id)
