@@ -5,6 +5,8 @@ import os
 from fastapi import FastAPI
 
 from app.database import init_db, resolve_db_path
+from app.errors import register_error_handlers
+from app.routes import router
 
 
 def create_app(db_path: str | os.PathLike | None = None) -> FastAPI:
@@ -18,6 +20,8 @@ def create_app(db_path: str | os.PathLike | None = None) -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
+    register_error_handlers(app)
+    app.include_router(router)
     return app
 
 

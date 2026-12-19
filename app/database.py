@@ -60,3 +60,31 @@ def init_db(db_path: Path) -> None:
             conn.executemany("INSERT OR IGNORE INTO users (id, name) VALUES (?, ?)", USERS)
     finally:
         conn.close()
+
+
+# --- Запити (лише параметризовані) ---------------------------------------------
+
+ISSUE_COLUMNS = "id, title, description, status, priority, assignee_id, created_at"
+
+
+def fetch_users(conn: sqlite3.Connection) -> list[dict]:
+    return [dict(r) for r in conn.execute("SELECT id, name FROM users ORDER BY id")]
+
+
+def insert_issue(conn: sqlite3.Connection, title: str, description: str, priority: str, created_at: str) -> int:
+    cur = conn.execute(
+        "INSERT INTO issues (title, description, status, priority, assignee_id, created_at) "
+        "VALUES (?, ?, 'OPEN', ?, NULL, ?)",
+        (title, description, priority, created_at),
+    )
+    return cur.lastrowid
+
+
+def fetch_issue(conn: sqlite3.Connection, issue_id: int) -> dict | None:
+    row = conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues WHERE id = ?", (issue_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def fetch_issues(conn: sqlite3.Connection) -> list[dict]:
+    """BR-08: за часом створення, далі за id (D-09)."""
+    return [dict(r) for r in conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues ORDER BY created_at, id")]
