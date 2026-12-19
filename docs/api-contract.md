@@ -90,7 +90,7 @@
 | 7 | `PATCH /issues/{id}/status` | Окрема зміна статусу | FR-04 |
 | 8 | `POST /issues/{id}/comments` | Додати коментар | FR-06 |
 | 9 | `GET /issues/{id}/comments` | Коментарі заявки | FR-06 |
-| 10 | `POST /issues/{id}/ai-suggestion` | **Лише ЛР4**: рекомендація AI без зміни заявки | FR-08 |
+| 10 | `POST /issues/{id}/triage` | Порада AI / правил без зміни заявки (ЛР4) | FR-08 |
 
 ---
 
@@ -291,7 +291,38 @@ HTTP/1.1 422 Unprocessable Content
 - **Успіх:** `200` → масив Comment цієї заявки в порядку BR-08; якщо коментарів немає — `[]`.
 - **Помилки:** `422` — `id` не є цілим; `404` — заявки немає.
 
-### 2.10 `POST /issues/{id}/ai-suggestion` (ЛР4, не реалізується в ЛР2–ЛР3)
+### 2.10 `POST /issues/{id}/triage` (ЛР4)
 
-- **Призначення:** повернути рекомендацію `{"category", "priority", "summary"}` для наявної заявки. Заявку **не змінює** (FR-08, ADR-02); застосування рекомендації — звичайний `PATCH /issues/{id}` за рішенням людини.
-- **Планові коди:** `200` — рекомендація; `404` — заявки немає; `503` — AI-компонент недоступний (NFR-06). Деталі контракту уточнюються в ЛР4.
+Маршрут, запланований у ЛР1 як `/ai-suggestion`, у ЛР4 названо `/triage` за методичкою; семантика не змінилася
+(ADR-02: порада не змінює заявку).
+
+- **Path:** `id` — ціле. **Тіло:** не потрібне (назва й опис беруться із заявки).
+- **Успіх:** `200` → об'єкт:
+
+  | Поле | Значення |
+  |---|---|
+  | `issue_id` | ID заявки |
+  | `suggestion` | `{"category", "priority", "summary"}` — DC-15…DC-17 |
+  | `source` | `llm`, `mock` або `rule_based` — джерело фінальної поради |
+  | `fallback_used`, `error_code` | `false`, `null` — порада від провайдера; `true` і `timeout` / `invalid_output` / `unavailable` / `disabled` — резервна порада за правилами |
+  | `needs_review` | завжди `true` |
+  | `retrieved_card_ids` | ID карток, тексти яких справді передано провайдеру; інакше `[]` |
+  | `latency_ms` | виміряний час обробки, ≥ 0 |
+
+- **Помилки:** `422` — `id` не є цілим; `404` — заявки немає (провайдера не викликають).
+
+**Приклад (provider=disabled)**
+
+```http
+POST /issues/1/triage
+```
+
+```http
+HTTP/1.1 200 OK
+
+{ "issue_id": 1,
+  "suggestion": { "category": "frontend", "priority": "low",
+                  "summary": "Після кліку на кнопку Help іконка зміщується на один піксель; усі дії працюють." },
+  "source": "rule_based", "fallback_used": true, "error_code": "disabled",
+  "needs_review": true, "retrieved_card_ids": [], "latency_ms": 2 }
+```

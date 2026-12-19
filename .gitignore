@@ -9,6 +9,7 @@ htmlcov/
 
 # Local data and secrets (NFR-04, NFR-05)
 data/*.db
+data/*.db-journal
 *.sqlite3
 .env
 
@@ -18,5 +19,3 @@ data/*.db
 .DS_Store
 Thumbs.db
 
-# Local database (NFR-04)
-data/

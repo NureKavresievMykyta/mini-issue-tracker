@@ -8,7 +8,7 @@
 - Код (app/): schemas.py, services.py, routes.py, database.py
 - Тести (tests/): conftest.py, test_issues.py
 - Читати: docs/api-contract.md — §2.3 POST /issues, §2.4 GET /issues (без фільтрів), §2.5 GET /issues/{id};
-  docs/requirements.md — §6.1 Issue, §6.4 загальні правила типів, BR-01, BR-08
+  docs/requirements.md — §6.1 Issue, §6.5 загальні правила типів, BR-01, BR-08
 - Критерії: docs/requirements.md §5 — US-01 (AC-01-01…AC-01-04), US-02 (AC-02-04, AC-02-05), US-07 (AC-07-01)
 - Сценарії: T01, T02, T03, T13
 
@@ -36,3 +36,13 @@
   docs/requirements.md — BR-07, D-10, D-11
 - Критерії: docs/requirements.md §5 — US-02 (AC-02-01…AC-02-03)
 - Сценарії: T04, T05, T06
+
+## E. Рекомендація FR-08 (ЛР4)
+- Код (app/): triage.py (класифікатор за правилами, пошук карток, запит, сервіс, агент), providers.py (MockLLM, адаптер LLM),
+  routes.py (маршрут triage), main.py (налаштування provider і режиму); дані: data/category_cards.json
+- Тести (tests/): test_triage.py; оцінювач: scripts/evaluate_triage.py
+- Читати: docs/api-contract.md — §2.10 POST /issues/{id}/triage;
+  docs/requirements.md — US-08, §6.4 порада FR-08 (DC-15…DC-17), BR-10…BR-13; docs/architecture.md — ADR-02
+- Критерії: docs/requirements.md §5 — US-08 (AC-08-01…AC-08-08)
+- Обмеження: провайдер отримує лише текст запиту; не читає файлів, не виконує SQL і не змінює заявок;
+  ≤ 1 виклик (базовий режим), ≤ 2 (агент); без мережі в тестах — лише MockLLM
