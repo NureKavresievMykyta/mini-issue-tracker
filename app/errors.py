@@ -20,6 +20,11 @@ class IssueClosed(Exception):  # ER-03, PU-09
         self.issue_id = issue_id
 
 
+class UnknownAssignee(Exception):  # M2
+    def __init__(self, value: int):
+        self.value = value
+
+
 def _error(status: int, code: str, message: str, details: list | None = None) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details or []}})
 
@@ -62,6 +67,11 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(IssueClosed)
     async def _closed(_: Request, exc: IssueClosed):
         return _error(409, "ISSUE_CLOSED", f"Issue {exc.issue_id} is CLOSED and cannot be edited")
+
+    @app.exception_handler(UnknownAssignee)
+    async def _unknown_assignee(_: Request, exc: UnknownAssignee):
+        return _error(422, "VALIDATION_ERROR", "Request validation failed",
+                      [{"field": "assignee_id", "reason": "must be one of: 1, 2"}])
 
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, __: Exception):  # без SQL, traceback і шляхів

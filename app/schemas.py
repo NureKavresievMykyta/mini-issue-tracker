@@ -65,7 +65,7 @@ class IssueUpdate(_Strict):
     title: Title = None
     description: Description = None
     priority: Priority = None
-    assignee_id: UserId | None = None  # null дозволено: зняти призначення (PU-03)
+    assignee_id: StrictInt | None = None  # M2: перевірку довідника перенесено в сервіс
 
     @model_validator(mode="after")
     def _not_empty(self):

@@ -4,7 +4,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from app import database as db
-from app.errors import InvalidTransition, IssueClosed, IssueNotFound
+from app.errors import InvalidTransition, IssueClosed, IssueNotFound, UnknownAssignee
 from app.schemas import CommentCreate, IssueCreate, IssueUpdate
 
 
@@ -92,6 +92,13 @@ def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> 
     issue = get_issue(conn, issue_id)  # ER-01
     if issue["status"] == "CLOSED":  # PU-09, D-08
         raise IssueClosed(issue_id)
-    with conn:
-        db.update_issue_fields(conn, issue_id, data.changes())
+    changes = data.changes()
+    for field in ("title", "description", "priority", "assignee_id"):  # M2: запис по одному полю
+        if field not in changes:
+            continue
+        value = changes[field]
+        if field == "assignee_id" and value is not None and value not in (1, 2):
+            raise UnknownAssignee(value)
+        db.update_issue_fields(conn, issue_id, {field: value})
+        conn.commit()
     return get_issue(conn, issue_id)
