@@ -58,7 +58,7 @@ tests/                 # pytest, тимчасова БД
 
 ```mermaid
 erDiagram
-    USER ||--o{ ISSUE : "виконавець (assignee_id, може бути NULL)"
+    USER |o--o{ ISSUE : "виконавець (assignee_id, може бути NULL)"
     USER ||--o{ COMMENT : "автор (author_id)"
     ISSUE ||--o{ COMMENT : "має (issue_id)"
 

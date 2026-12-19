@@ -20,9 +20,9 @@ FR-04,US-04,AC-04-05,"ST-04; DC-04",Service + HTTP API (schemas),PATCH /issues/{
 FR-05,US-05,AC-05-01,"DC-06; PU-02",Service,PATCH /issues/{id},test_assign_known_user
 FR-05,US-05,AC-05-02,PU-03,Service,PATCH /issues/{id},test_unassign_with_null
 FR-05,US-05,AC-05-03,"DC-06; DC-T1",HTTP API (schemas),PATCH /issues/{id},test_assign_unknown_or_string_id_returns_422
-FR-06,US-06,AC-06-01,"DC-11..DC-15; BR-08",Service + Persistence,POST /issues/{id}/comments; GET /issues/{id}/comments,test_add_and_list_comments_in_order
+FR-06,US-06,AC-06-01,"DC-10..DC-14; BR-08",Service + Persistence,POST /issues/{id}/comments; GET /issues/{id}/comments,test_add_and_list_comments_in_order
 FR-06,US-06,AC-06-02,BR-05,Service,POST /issues/{id}/comments,test_comment_on_closed_issue_allowed
-FR-06,US-06,AC-06-03,"DC-13; DC-14",HTTP API (schemas),POST /issues/{id}/comments,test_comment_blank_too_long_or_unknown_author_422
+FR-06,US-06,AC-06-03,"DC-12; DC-13",HTTP API (schemas),POST /issues/{id}/comments,test_comment_blank_too_long_or_unknown_author_422
 FR-06,US-06,AC-06-04,ER-01,Service,POST /issues/{id}/comments; GET /issues/{id}/comments,test_comments_for_missing_issue_404
 FR-07,US-07,AC-07-01,NFR-02,Persistence,GET /issues/{id}; GET /issues/{id}/comments,test_data_persists_after_restart
 FR-07,US-07,AC-07-02,"BR-06; ER-02; ER-07",HTTP API (schemas),PATCH /issues/{id},test_invalid_json_or_wrong_type_returns_422_without_changes
