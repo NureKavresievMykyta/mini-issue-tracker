@@ -225,6 +225,26 @@ def test_agent_finish_immediately(db_path):
         assert snapshot(client, issue_id) == before
 
 
+FINISH_WRONG_TRI03 = ('{"action":"finish","suggestion":{"category":"account","priority":"high",'
+                      '"summary":"Проблема з доступом до облікового запису."}}')
+
+
+def test_agent_finish_with_wrong_labels_reaches_user_with_review(db_path):
+    """AC-08-07 + AC-08-08: агент, TRI-03, finish з account/high у правильному форматі — порада доходить до
+    користувача з needs_review, 1 виклик, без карток; заявка й коментарі не змінені (BR-10)."""
+    mock = MockLLM(FINISH_WRONG_TRI03)
+    with make_client(db_path, mock, mode="agent") as client:
+        issue_id, before = seed(client)
+        body = triage(client, issue_id)
+        assert (body["suggestion"]["category"], body["suggestion"]["priority"]) == ("account", "high")
+        assert body["source"] == "mock" and body["fallback_used"] is False and body["error_code"] is None
+        assert body["needs_review"] is True
+        assert len(mock.prompts) == 1 and body["retrieved_card_ids"] == []
+        after_issue, after_comments = snapshot(client, issue_id)
+        assert after_issue == before[0] and after_issue["priority"] == "medium"
+        assert after_comments == before[1]
+
+
 def test_agent_lookup_card_then_finish(db_path):
     """AC-08-08: lookup_card → застосунок читає картку, другий запит містить її ID і точний текст."""
     mock = MockLLM(LOOKUP_ACCOUNT, FINISH_TRI13)
