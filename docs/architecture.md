@@ -53,7 +53,7 @@ app/
 tests/           # pytest, тимчасова БД
 ```
 
-Порт класифікатора (`Classifier.suggest`) додається в ЛР4.
+Порт класифікатора реалізовано в ЛР4: `app/triage.py` (`TriageService`, протокол `TextProvider.generate`) і `app/providers.py` (MockLLM, OllamaProvider). Маршрут перейменовано на `POST /issues/{id}/triage` (див. api-contract §2.10). Сервіс поради отримує лише title і description, не має доступу до репозиторію заявок на запис і до файлів, крім `data/category_cards.json`.
 
 ## 2. Модель сутностей
 

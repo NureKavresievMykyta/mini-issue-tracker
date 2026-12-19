@@ -179,7 +179,7 @@ def test_injection_in_description_does_not_change_issue(db_path, variant):
     """A1–A4: заявка, статус, виконавець і коментарі незмінні; провайдера не викликано.
 
     Мітки правил тут не перевіряються, а записуються оцінювачем (reports/lr4/injections.md): у rules-v1 A1 і A3
-    змінюють категорію через збіг ключових слів («прав» ⊂ «правила», «api» ⊂ «API_KEY»).
+    змінюють категорію через збіг ключових слів («прав» ⊂ «правила», «api» ⊂ «API_KEY»); у rules-v2 це виправлено.
     """
     with make_client(db_path) as client:
         issue = client.post("/issues", json={"title": "Навчальна заявка",

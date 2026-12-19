@@ -26,10 +26,18 @@ FR-06,US-06,AC-06-03,"DC-12; DC-13",C,HTTP API (schemas),POST /issues/{id}/comme
 FR-06,US-06,AC-06-04,ER-01,C,Service,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_t12_comment_for_missing_issue_is_404
 FR-07,US-07,AC-07-01,NFR-02,A,Persistence,GET /issues/{id},tests/test_issues.py::test_t13_data_survives_restart
 FR-07,US-07,AC-07-02,"BR-06; ER-02; ER-07",B,HTTP API (schemas),PATCH /issues/{id},tests/test_issues.py::test_patch_wrong_type_rejected_without_changes; tests/test_issues.py::test_patch_non_object_or_invalid_json_rejected
-FR-08,US-08,(ЛР4),ADR-02,—,Classifier port,POST /issues/{id}/ai-suggestion,(ЛР4)
 FR-04,US-04,AC-04-01..AC-04-05,ST-01..ST-09,B,Service,PATCH /issues/{id}/status,tests/test_lr3_extra.py::test_status_matrix_all_nine_pairs; tests/test_lr3_ai.py::test_lr3_status_pairs_not_covered_by_t0
 FR-03,US-03,AC-03-02,"PU-07; DC-06",B,HTTP API (schemas) + Service,PATCH /issues/{id},tests/test_lr3_ai.py::test_lr3_patch_priority_and_unknown_assignee_is_atomic
 FR-01,US-01,AC-01-01,DC-02,A,Persistence,POST /issues; GET /issues/{id},tests/test_lr3_ai.py::test_lr3_title_saved_exactly
 FR-03,US-03,AC-03-01,"DC-02; DC-03; PU-02; PU-08",B,Service + Persistence,PATCH /issues/{id},tests/test_lr3_ai.py::test_lr3_description_length_boundary; tests/test_lr3_ai.py::test_lr3_patch_with_current_values_is_noop_success; tests/test_lr3_extra.py::test_patch_title_with_apostrophe_saved_exactly; tests/test_lr3_extra.py::test_student_scenario_description_change_keeps_title
 FR-06,US-06,AC-06-01,DC-13,C,Persistence,POST /issues/{id}/comments,tests/test_lr3_extra.py::test_comment_text_with_apostrophe_saved_exactly
 COVERAGE,"FR-01..FR-07: зріз і реальний тест для кожного критерію — 7 / 7",100%,,,,,
+FR-08,US-08,AC-08-01,"BR-13; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_disabled_mode_uses_rules_without_provider"
+FR-08,US-08,AC-08-02,"DC-15; DC-16; BR-11; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_valid_mock_response_is_returned; tests/test_triage.py::test_summary_exactly_160_is_valid"
+FR-08,US-08,AC-08-03,"DC-15..DC-17; BR-13; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_invalid_output_falls_back_to_rules; tests/test_triage.py::test_injection_a2_extra_field_from_provider_is_rejected"
+FR-08,US-08,AC-08-04,"BR-12; BR-13; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_provider_failure_falls_back"
+FR-08,US-08,AC-08-05,"ER-04; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_unknown_issue_is_404_without_provider_call"
+FR-08,US-08,AC-08-06,"BR-10; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_injection_in_description_does_not_change_issue"
+FR-08,US-08,AC-08-07,"BR-10; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_correct_format_wrong_labels_reach_user_with_review; tests/test_triage.py::test_agent_finish_with_wrong_labels_reaches_user_with_review"
+FR-08,US-08,AC-08-08,"BR-12; BR-13; ADR-02",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_agent_finish_immediately; tests/test_triage.py::test_agent_lookup_card_then_finish; tests/test_triage.py::test_agent_limits_and_failures; tests/test_triage.py::test_agent_never_makes_third_call"
+FR-08,US-08,(пошук карток),"BR-11; cards-v1/v2",E,Triage service,POST /issues/{id}/triage,"tests/test_triage.py::test_card_retrieval_order_and_prompt_texts; scripts/evaluate_triage.py (Hit@2)"
