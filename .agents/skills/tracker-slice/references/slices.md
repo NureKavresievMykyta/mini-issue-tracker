@@ -13,7 +13,7 @@
 - Сценарії: T01, T02, T03, T13
 
 ## B. Зміни й стани
-- Код (app/): schemas.py, services.py, routes.py
+- Код (app/): schemas.py, services.py, routes.py, database.py (запит UPDATE)
 - Тести (tests/): test_issues.py
 - Читати: docs/api-contract.md — §2.6 PATCH /issues/{id}, §2.7 PATCH /issues/{id}/status;
   docs/requirements.md — §8 життєвий цикл (ST-01…ST-09), §9 правила PATCH (PU-01…PU-10), DC-06
@@ -22,7 +22,7 @@
 - Сценарії: T07, T08, T09, T10, T14
 
 ## C. Коментарі
-- Код (app/): schemas.py, services.py, routes.py
+- Код (app/): schemas.py, services.py, routes.py, database.py (INSERT/SELECT коментарів)
 - Тести (tests/): test_comments.py
 - Читати: docs/api-contract.md — §2.8 POST /issues/{id}/comments, §2.9 GET /issues/{id}/comments;
   docs/requirements.md — §6.3 Comment, BR-05, BR-08
