@@ -179,3 +179,31 @@ def test_t14_empty_unknown_or_status_field_rejected(client, body):
     r = client.patch(f"/issues/{issue['id']}", json=body)
     assert r.status_code == 422
     assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+# --- Додано під час рев'ю AI-чернетки зрізу B -----------------------------------
+
+
+@pytest.mark.parametrize("raw", ['{"title": "New title"', '["title"]', '"text"'])
+def test_patch_non_object_or_invalid_json_rejected(client, raw):
+    """PU-10, AC-07-02: невалідний JSON, масив або рядок замість об'єкта → 422 без змін."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", content=raw, headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+def test_patch_wrong_type_rejected_without_changes(client):
+    """AC-07-02, DC-T1."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json={"priority": 1})
+    assert r.status_code == 422
+    assert fields(r) == ["priority"]
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+def test_check_order_validation_before_not_found(client):
+    """ER-06: форма запиту (422) перевіряється раніше за існування заявки (404)."""
+    assert client.patch("/issues/999", json={}).status_code == 422
+    assert client.patch("/issues/999", json={"priority": "low"}).status_code == 404
+    assert client.patch("/issues/999/status", json={"status": "CLOSED"}).status_code == 404

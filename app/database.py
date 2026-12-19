@@ -63,6 +63,8 @@ def init_db(db_path: Path) -> None:
 
 
 # --- Запити (лише параметризовані) ---------------------------------------------
+# У f-рядках підставляються тільки константи *_COLUMNS або назви колонок із білого списку;
+# усі значення передаються параметрами «?», тому позначки bandit B608 перевірені вручну (ЛР2, рев'ю).
 
 ISSUE_COLUMNS = "id, title, description, status, priority, assignee_id, created_at"
 
@@ -81,13 +83,13 @@ def insert_issue(conn: sqlite3.Connection, title: str, description: str, priorit
 
 
 def fetch_issue(conn: sqlite3.Connection, issue_id: int) -> dict | None:
-    row = conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues WHERE id = ?", (issue_id,)).fetchone()
+    row = conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues WHERE id = ?", (issue_id,)).fetchone()  # nosec B608
     return dict(row) if row else None
 
 
 def fetch_issues(conn: sqlite3.Connection) -> list[dict]:
     """BR-08: за часом створення, далі за id (D-09)."""
-    return [dict(r) for r in conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues ORDER BY created_at, id")]
+    return [dict(r) for r in conn.execute(f"SELECT {ISSUE_COLUMNS} FROM issues ORDER BY created_at, id")]  # nosec B608
 
 
 COMMENT_COLUMNS = "id, issue_id, author_id, text, created_at"
@@ -102,13 +104,14 @@ def insert_comment(conn: sqlite3.Connection, issue_id: int, author_id: int, text
 
 
 def fetch_comment(conn: sqlite3.Connection, comment_id: int) -> dict:
-    return dict(conn.execute(f"SELECT {COMMENT_COLUMNS} FROM comments WHERE id = ?", (comment_id,)).fetchone())
+    return dict(conn.execute(f"SELECT {COMMENT_COLUMNS} FROM comments WHERE id = ?", (comment_id,)).fetchone())  # nosec B608
 
 
 def fetch_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
     """BR-08: лише коментарі цієї заявки, за часом створення, далі за id."""
     rows = conn.execute(
-        f"SELECT {COMMENT_COLUMNS} FROM comments WHERE issue_id = ? ORDER BY created_at, id", (issue_id,)
+        f"SELECT {COMMENT_COLUMNS} FROM comments WHERE issue_id = ? ORDER BY created_at, id",  # nosec B608
+        (issue_id,),
     )
     return [dict(r) for r in rows]
 
@@ -122,4 +125,4 @@ def update_issue_fields(conn: sqlite3.Connection, issue_id: int, changes: dict) 
     if not columns:
         return
     assignments = ", ".join(f"{c} = ?" for c in columns)
-    conn.execute(f"UPDATE issues SET {assignments} WHERE id = ?", (*[changes[c] for c in columns], issue_id))
+    conn.execute(f"UPDATE issues SET {assignments} WHERE id = ?", (*[changes[c] for c in columns], issue_id))  # nosec B608
