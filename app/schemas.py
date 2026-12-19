@@ -9,7 +9,7 @@ PRIORITIES = ("low", "medium", "high")
 USER_IDS = (1, 2)
 
 
-def _one_of(allowed):
+def one_of(allowed):
     def check(value):
         if value not in allowed:
             raise ValueError("must be one of: " + ", ".join(str(a) for a in allowed))
@@ -39,9 +39,9 @@ def _max_length(max_len: int):
 
 Title = Annotated[StrictStr, AfterValidator(_trimmed_length(3, 120))]  # DC-02
 Description = Annotated[StrictStr, AfterValidator(_max_length(2000))]  # DC-03, D-02
-Status = Annotated[StrictStr, AfterValidator(_one_of(STATUSES))]  # DC-04, DC-T2
-Priority = Annotated[StrictStr, AfterValidator(_one_of(PRIORITIES))]  # DC-05
-UserId = Annotated[StrictInt, AfterValidator(_one_of(USER_IDS))]  # DC-06, DC-12, DC-T1
+Status = Annotated[StrictStr, AfterValidator(one_of(STATUSES))]  # DC-04, DC-T2
+Priority = Annotated[StrictStr, AfterValidator(one_of(PRIORITIES))]  # DC-05
+UserId = Annotated[StrictInt, AfterValidator(one_of(USER_IDS))]  # DC-06, DC-12, DC-T1
 CommentText = Annotated[StrictStr, AfterValidator(_trimmed_length(1, 1000))]  # DC-13, D-03
 
 

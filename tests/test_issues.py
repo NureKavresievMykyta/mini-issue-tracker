@@ -207,3 +207,49 @@ def test_check_order_validation_before_not_found(client):
     assert client.patch("/issues/999", json={}).status_code == 422
     assert client.patch("/issues/999", json={"priority": "low"}).status_code == 404
     assert client.patch("/issues/999/status", json={"status": "CLOSED"}).status_code == 404
+
+
+# --- Зріз D ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def four_issues(client):
+    """Чотири заявки з різними комбінаціями status × priority."""
+    a = create(client, title="Open high", priority="high")
+    b = create(client, title="Open low", priority="low")
+    c = create(client, title="Closed high", priority="high")
+    d = create(client, title="Progress low", priority="low")
+    set_status(client, c["id"], "CLOSED")
+    set_status(client, d["id"], "IN_PROGRESS")
+    return {k: client.get(f"/issues/{v['id']}").json() for k, v in zip("abcd", (a, b, c, d))}
+
+
+def ids(r):
+    return [i["id"] for i in r.json()]
+
+
+def test_t04_status_filter_alone(client, four_issues):
+    """T04, AC-02-02."""
+    i = four_issues
+    assert ids(client.get("/issues?status=OPEN")) == [i["a"]["id"], i["b"]["id"]]
+    set_status(client, i["d"]["id"], "CLOSED")
+    r = client.get("/issues?status=IN_PROGRESS")
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_t05_priority_filter_and_invalid_values(client, four_issues):
+    """T05, AC-02-03, D-10, D-11."""
+    i = four_issues
+    assert ids(client.get("/issues?priority=low")) == [i["b"]["id"], i["d"]["id"]]
+    for query in ("priority=urgent", "priority=High", "status=open", "status=", "priority="):
+        r = client.get(f"/issues?{query}")
+        assert r.status_code == 422, query
+        assert fields(r) == [query.split("=")[0]]
+    assert len(client.get("/issues?foo=bar").json()) == 4
+
+
+def test_t06_two_filters_return_intersection(client, four_issues):
+    """T06, AC-02-01: лише перетин (AND), а не об'єднання."""
+    i = four_issues
+    assert ids(client.get("/issues?status=OPEN&priority=high")) == [i["a"]["id"]]
+    assert client.get("/issues?status=CLOSED&priority=low").json() == []

@@ -31,8 +31,26 @@ def get_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
     return issue
 
 
-def list_issues(conn: sqlite3.Connection) -> list[dict]:
-    return db.fetch_issues(conn)
+def matches_status(issue: dict, value: str | None) -> bool:
+    """Чистий предикат фільтра status: None — не фільтрувати, інакше точне порівняння (BR-07).
+
+    Написано AI-агентом: гілку «без AI» мікроексперименту студент не завершив (docs/experiment-lr2.csv).
+    """
+    return value is None or issue["status"] == value
+
+
+def matches_priority(issue: dict, value: str | None) -> bool:
+    """Чистий предикат фільтра priority: None — не фільтрувати, інакше точне порівняння (BR-07)."""
+    return value is None or issue["priority"] == value
+
+
+def list_issues(conn: sqlite3.Connection, status: str | None = None, priority: str | None = None) -> list[dict]:
+    """BR-07: фільтри необов'язкові, разом — логічне AND; для малого набору фільтрація в Python."""
+    return [
+        issue
+        for issue in db.fetch_issues(conn)
+        if matches_status(issue, status) and matches_priority(issue, priority)
+    ]
 
 
 def add_comment(conn: sqlite3.Connection, issue_id: int, data: CommentCreate) -> dict:

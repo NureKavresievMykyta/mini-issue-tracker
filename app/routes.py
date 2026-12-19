@@ -1,12 +1,14 @@
 """HTTP-маршрути за docs/api-contract.md §2."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
+from pydantic import AfterValidator
 
 from app import services
 from app.database import connect
-from app.schemas import CommentCreate, IssueCreate, IssueUpdate, StatusChange
+from app.schemas import PRIORITIES, STATUSES, CommentCreate, IssueCreate, IssueUpdate, StatusChange, one_of
 
 router = APIRouter()
 
@@ -31,9 +33,14 @@ def create_issue(data: IssueCreate, response: Response, conn=Depends(get_conn)) 
     return issue
 
 
+# DC-04, DC-05, D-11: порожнє або невідоме значення фільтра → 422; невідомі параметри ігноруються (D-10)
+StatusFilter = Annotated[str | None, Query(), AfterValidator(lambda v: v if v is None else one_of(STATUSES)(v))]
+PriorityFilter = Annotated[str | None, Query(), AfterValidator(lambda v: v if v is None else one_of(PRIORITIES)(v))]
+
+
 @router.get("/issues")
-def list_issues(conn=Depends(get_conn)) -> list[dict]:
-    return services.list_issues(conn)
+def list_issues(status: StatusFilter = None, priority: PriorityFilter = None, conn=Depends(get_conn)) -> list[dict]:
+    return services.list_issues(conn, status, priority)
 
 
 @router.get("/issues/{issue_id}")
