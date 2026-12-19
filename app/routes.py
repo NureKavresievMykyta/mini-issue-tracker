@@ -66,3 +66,10 @@ def add_comment(issue_id: int, data: CommentCreate, conn=Depends(get_conn)) -> d
 @router.get("/issues/{issue_id}/comments")
 def list_comments(issue_id: int, conn=Depends(get_conn)) -> list[dict]:
     return services.list_comments(conn, issue_id)
+
+
+@router.post("/issues/{issue_id}/triage")
+def triage_issue(issue_id: int, request: Request, conn=Depends(get_conn)) -> dict:
+    """FR-08: порада без зміни заявки; 404 — до звернення до провайдера (AC-08-05)."""
+    issue = services.get_issue(conn, issue_id)
+    return request.app.state.triage.triage(issue).response()
