@@ -17,3 +17,6 @@ data/*.db
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local database (NFR-04)
+data/

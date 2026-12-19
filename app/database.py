@@ -1,0 +1,62 @@
+"""SQLite: схема, з'єднання, початкові дані (docs/architecture.md, ADR-01)."""
+
+import os
+import sqlite3
+from pathlib import Path
+
+DEFAULT_DB_PATH = Path("data") / "app.db"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id   INTEGER PRIMARY KEY,
+    name TEXT    NOT NULL
+);
+CREATE TABLE IF NOT EXISTS issues (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    title       TEXT    NOT NULL,
+    description TEXT    NOT NULL DEFAULT '',
+    status      TEXT    NOT NULL CHECK (status IN ('OPEN', 'IN_PROGRESS', 'CLOSED')),
+    priority    TEXT    NOT NULL CHECK (priority IN ('low', 'medium', 'high')),
+    assignee_id INTEGER REFERENCES users (id),
+    created_at  TEXT    NOT NULL
+);
+CREATE TABLE IF NOT EXISTS comments (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    issue_id   INTEGER NOT NULL REFERENCES issues (id),
+    author_id  INTEGER NOT NULL REFERENCES users (id),
+    text       TEXT    NOT NULL,
+    created_at TEXT    NOT NULL
+);
+"""
+
+# DC-08, DC-09: рівно два тестові користувачі
+USERS = ((1, "Agent A"), (2, "Agent B"))
+
+
+def resolve_db_path(db_path: str | os.PathLike | None = None) -> Path:
+    """Шлях до БД: аргумент → змінна DATABASE_URL (sqlite:///...) → data/app.db (NFR-04)."""
+    if db_path is not None:
+        return Path(db_path)
+    url = os.environ.get("DATABASE_URL", "")
+    if url.startswith("sqlite:///"):
+        return Path(url.removeprefix("sqlite:///"))
+    return DEFAULT_DB_PATH
+
+
+def connect(db_path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")  # BR-09: перевірка FK для кожного з'єднання
+    return conn
+
+
+def init_db(db_path: Path) -> None:
+    """Створює таблиці й користувачів; повторний виклик нічого не дублює й не стирає."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = connect(db_path)
+    try:
+        with conn:
+            conn.executescript(SCHEMA)
+            conn.executemany("INSERT OR IGNORE INTO users (id, name) VALUES (?, ?)", USERS)
+    finally:
+        conn.close()
