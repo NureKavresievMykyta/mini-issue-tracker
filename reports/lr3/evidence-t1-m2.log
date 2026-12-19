@@ -1,0 +1,14 @@
+        assert issue["priority"] == "medium"
+        assert r.status_code == 200, r.text
+        assert before["status"] == "OPEN"
+        assert before["assignee_id"] == 1
+        assert r.status_code == 422, r.text
+        assert r.json()["error"]["code"] == "VALIDATION_ERROR"
+        assert fields(r) == ["assignee_id"]  # рев'ю: точний список полів (ER-07)
+>       assert after["priority"] == "medium"
+E       AssertionError: assert 'high' == 'medium'
+E         
+E         - medium
+E         + high
+tests/test_lr3_ai.py:113: AssertionError
+1 failed, 1 warning in 0.10s

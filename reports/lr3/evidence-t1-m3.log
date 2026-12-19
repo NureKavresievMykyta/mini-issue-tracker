@@ -1,0 +1,5 @@
+>       created = create(client, title=title)
+>       cur = conn.execute(
+E       sqlite3.OperationalError: near "Brien": syntax error
+app/database.py:77: OperationalError
+1 failed, 1 passed, 1 warning in 0.44s

@@ -1,0 +1,3 @@
+# code m1=07b8e5d, tests T0 (from lab02-implemented 533a3f4)
+FAILED tests/test_issues.py::test_t10_closed_cannot_reopen - assert 200 == 409
+1 failed, 59 passed, 1 warning in 1.18s

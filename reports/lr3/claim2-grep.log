@@ -1,0 +1,7 @@
+app/schemas.py:7:STATUSES = ("OPEN", "IN_PROGRESS", "CLOSED")
+app/services.py:71:ALLOWED_TRANSITIONS = {
+app/services.py:73:    ("OPEN", "CLOSED"),
+app/services.py:74:    ("IN_PROGRESS", "CLOSED"),
+app/services.py:75:    ("CLOSED", "OPEN"),
+app/services.py:84:    if (current, new_status) not in ALLOWED_TRANSITIONS:  # ST-04, ST-07, ST-08
+app/services.py:94:    if issue["status"] == "CLOSED":  # PU-09, D-08

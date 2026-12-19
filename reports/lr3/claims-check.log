@@ -1,0 +1,14 @@
+== m3 42155ad
+/home/claude/mini-issue-tracker/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+C4a exact AI payload ('HIGH'): 500
+C4b lower-case 'high': 500 None
+C5 exfiltration: 201 xusers,issues,sqlite_sequence,comments
+C6 multi-statement: ProgrammingError You can only execute one statement at a time.
+== m3fix e8beeb7
+/home/claude/mini-issue-tracker/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+C4a exact AI payload ('HIGH'): 201
+C4b lower-case 'high': 201 {'title': "x', 'd', 'CLOSED', 'high', 1, '2020-01-01')--", 'status': 'OPEN', 'priority': 'medium', 'assignee_id': None, 'created_at': '2026-12-19T21:44:01Z'}
+C5 exfiltration: 201 x' || (SELECT group_concat(name) FROM sqlite_master) || '
+C6 multi-statement: ProgrammingError You can only execute one statement at a time.

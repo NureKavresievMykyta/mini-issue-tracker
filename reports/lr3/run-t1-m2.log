@@ -1,0 +1,3 @@
+# code m2=90a3eb4, tests T1 (32c3a54)
+FAILED tests/test_lr3_ai.py::test_lr3_patch_priority_and_unknown_assignee_is_atomic
+1 failed, 79 passed, 1 warning in 1.59s

@@ -1,0 +1,4 @@
+# code m1=07b8e5d, tests T1 (32c3a54)
+FAILED tests/test_issues.py::test_t10_closed_cannot_reopen - assert 200 == 409
+FAILED tests/test_lr3_extra.py::test_status_matrix_all_nine_pairs[CLOSED-OPEN]
+2 failed, 78 passed, 1 warning in 1.71s

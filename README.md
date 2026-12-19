@@ -15,7 +15,7 @@
 |---|---|---|
 | ЛР1 | Вимоги та проєктування з AI-асистентом | `lab01-spec` |
 | ЛР2 | Реалізація API з AI-асистентом і Skill `tracker-slice` (звіт — `docs/lab-02.md`) | `lab02-skill-v0`, `lab02-ai-draft`, `lab02-implemented` |
-| ЛР3 | Розширене тестування | — |
+| ЛР3 | Тестування, мутації M1–M3, виправлення, аналіз безпеки (звіт — `docs/lab-03.md`, артефакти — `reports/lr3/`) | `lab03-verified` |
 | ЛР4 | AI-рекомендація (FR-08) | — |
 
 ## Встановлення
@@ -58,7 +58,9 @@ python -m uvicorn app.main:app --reload --host 127.0.0.1
 
 ```bash
 python -m pytest -q
+python -m pytest --cov=app --cov-branch --cov-report=term-missing
 python -m ruff check app tests --select E4,E7,E9,F,I
+python -m bandit -r app
 ```
 
 Кожен тест використовує окрему тимчасову БД (`tmp_path`); робочий `data/app.db` тести не створюють і не змінюють.
@@ -108,5 +110,5 @@ Skill задає правило «одна AI-задача — один обме
 | [`docs/api-contract.md`](docs/api-contract.md) | REST API |
 | [`docs/traceability.csv`](docs/traceability.csv) | FR → US/AC → зріз → тест |
 | [`docs/ai-log.md`](docs/ai-log.md) | Журнал взаємодій з AI |
-| [`docs/lab-01.md`](docs/lab-01.md), [`docs/lab-02.md`](docs/lab-02.md) | Звіти |
+| [`docs/lab-01.md`](docs/lab-01.md), [`docs/lab-02.md`](docs/lab-02.md), [`docs/lab-03.md`](docs/lab-03.md) | Звіти |
 | [`docs/experiment-lr2.csv`](docs/experiment-lr2.csv) | Протокол мікроексперименту ЛР2 |

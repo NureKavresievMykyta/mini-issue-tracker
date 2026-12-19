@@ -27,4 +27,9 @@ FR-06,US-06,AC-06-04,ER-01,C,Service,POST /issues/{id}/comments; GET /issues/{id
 FR-07,US-07,AC-07-01,NFR-02,A,Persistence,GET /issues/{id},tests/test_issues.py::test_t13_data_survives_restart
 FR-07,US-07,AC-07-02,"BR-06; ER-02; ER-07",B,HTTP API (schemas),PATCH /issues/{id},tests/test_issues.py::test_patch_wrong_type_rejected_without_changes; tests/test_issues.py::test_patch_non_object_or_invalid_json_rejected
 FR-08,US-08,(ЛР4),ADR-02,—,Classifier port,POST /issues/{id}/ai-suggestion,(ЛР4)
+FR-04,US-04,AC-04-01..AC-04-05,ST-01..ST-09,B,Service,PATCH /issues/{id}/status,tests/test_lr3_extra.py::test_status_matrix_all_nine_pairs; tests/test_lr3_ai.py::test_lr3_status_pairs_not_covered_by_t0
+FR-03,US-03,AC-03-02,"PU-07; DC-06",B,HTTP API (schemas) + Service,PATCH /issues/{id},tests/test_lr3_ai.py::test_lr3_patch_priority_and_unknown_assignee_is_atomic
+FR-01,US-01,AC-01-01,DC-02,A,Persistence,POST /issues; GET /issues/{id},tests/test_lr3_ai.py::test_lr3_title_saved_exactly
+FR-03,US-03,AC-03-01,"DC-02; DC-03; PU-02; PU-08",B,Service + Persistence,PATCH /issues/{id},tests/test_lr3_ai.py::test_lr3_description_length_boundary; tests/test_lr3_ai.py::test_lr3_patch_with_current_values_is_noop_success; tests/test_lr3_extra.py::test_patch_title_with_apostrophe_saved_exactly; tests/test_lr3_extra.py::test_student_scenario_description_change_keeps_title
+FR-06,US-06,AC-06-01,DC-13,C,Persistence,POST /issues/{id}/comments,tests/test_lr3_extra.py::test_comment_text_with_apostrophe_saved_exactly
 COVERAGE,"FR-01..FR-07: зріз і реальний тест для кожного критерію — 7 / 7",100%,,,,,

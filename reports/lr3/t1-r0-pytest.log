@@ -1,0 +1,7 @@
+# R0=533a3f4 code, T1=32c3a54 tests; same environment as T0
+80 passed, 1 warning in 1.54s
+run 1 wall: 2.01 s
+80 passed, 1 warning in 1.40s
+run 2 wall: 1.89 s
+80 passed, 1 warning in 1.48s
+run 3 wall: 2.03 s

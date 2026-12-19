@@ -1,0 +1,6 @@
+>       assert r.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = <Response [200 OK]>.status_code
+tests/test_issues.py:153: AssertionError
+FAILED tests/test_issues.py::test_t10_closed_cannot_reopen - assert 200 == 409
+1 failed, 1 warning in 0.08s
