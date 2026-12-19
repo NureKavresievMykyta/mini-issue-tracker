@@ -1,0 +1,30 @@
+fr_id,user_story,acceptance_criterion,rules,component,api,future_test
+FR-01,US-01,AC-01-01,"BR-01; DC-01..DC-07",Service,POST /issues,test_create_issue_defaults
+FR-01,US-01,AC-01-02,DC-02,HTTP API (schemas),POST /issues,test_create_title_boundaries_3_and_120_after_trim
+FR-01,US-01,AC-01-03,"DC-02; BR-06",HTTP API (schemas),POST /issues,test_create_title_too_short_or_long_returns_422
+FR-01,US-01,AC-01-04,"DC-05; DC-T2; DC-T3",HTTP API (schemas),POST /issues,test_create_rejects_status_field_and_wrong_case_priority
+FR-02,US-02,AC-02-01,BR-07,Service,GET /issues,test_filter_status_and_priority_is_and
+FR-02,US-02,AC-02-02,"BR-07; ER-04",Service,GET /issues,test_filter_no_match_returns_empty_list
+FR-02,US-02,AC-02-03,"DC-04; DC-05",HTTP API (schemas),GET /issues,test_filter_invalid_value_returns_422
+FR-02,US-02,AC-02-04,BR-08,Persistence,GET /issues,test_issues_listed_in_creation_order
+FR-02,US-02,AC-02-05,ER-01,Service,GET /issues/{id},test_get_missing_issue_returns_404
+FR-03,US-03,AC-03-01,"PU-01; PU-02",Service,PATCH /issues/{id},test_patch_changes_only_sent_fields
+FR-03,US-03,AC-03-02,"PU-07; BR-06",HTTP API (schemas) + Service,PATCH /issues/{id},test_patch_mixed_valid_invalid_is_atomic
+FR-03,US-03,AC-03-03,"PU-04; PU-05; PU-06",HTTP API (schemas),PATCH /issues/{id},test_patch_null_empty_or_status_field_returns_422
+FR-03,US-03,AC-03-04,"PU-09; BR-03",Service,PATCH /issues/{id},test_patch_closed_issue_returns_409
+FR-04,US-04,AC-04-01,"ST-02; ST-06",Service,PATCH /issues/{id}/status,test_status_open_to_in_progress_to_closed
+FR-04,US-04,AC-04-02,"ST-07; BR-06",Service,PATCH /issues/{id}/status,test_closed_cannot_reopen
+FR-04,US-04,AC-04-03,"ST-05; BR-04",Service,PATCH /issues/{id}/status,test_same_status_is_noop_200
+FR-04,US-04,AC-04-04,ST-03,Service,PATCH /issues/{id}/status,test_open_can_close_directly
+FR-04,US-04,AC-04-05,"ST-04; DC-04",Service + HTTP API (schemas),PATCH /issues/{id}/status,test_in_progress_cannot_go_back_and_unknown_status_422
+FR-05,US-05,AC-05-01,"DC-06; PU-02",Service,PATCH /issues/{id},test_assign_known_user
+FR-05,US-05,AC-05-02,PU-03,Service,PATCH /issues/{id},test_unassign_with_null
+FR-05,US-05,AC-05-03,"DC-06; DC-T1",HTTP API (schemas),PATCH /issues/{id},test_assign_unknown_or_string_id_returns_422
+FR-06,US-06,AC-06-01,"DC-11..DC-15; BR-08",Service + Persistence,POST /issues/{id}/comments; GET /issues/{id}/comments,test_add_and_list_comments_in_order
+FR-06,US-06,AC-06-02,BR-05,Service,POST /issues/{id}/comments,test_comment_on_closed_issue_allowed
+FR-06,US-06,AC-06-03,"DC-13; DC-14",HTTP API (schemas),POST /issues/{id}/comments,test_comment_blank_too_long_or_unknown_author_422
+FR-06,US-06,AC-06-04,ER-01,Service,POST /issues/{id}/comments; GET /issues/{id}/comments,test_comments_for_missing_issue_404
+FR-07,US-07,AC-07-01,NFR-02,Persistence,GET /issues/{id}; GET /issues/{id}/comments,test_data_persists_after_restart
+FR-07,US-07,AC-07-02,"BR-06; ER-02; ER-07",HTTP API (schemas),PATCH /issues/{id},test_invalid_json_or_wrong_type_returns_422_without_changes
+FR-08,US-08,(ЛР4),ADR-02,Classifier port,POST /issues/{id}/ai-suggestion,test_ai_suggestion_does_not_modify_issue (ЛР4)
+COVERAGE,"FR-01..FR-07 з історією, критерієм і майбутнім тестом: 7 / 7",100%,,,,
