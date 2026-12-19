@@ -81,3 +81,101 @@ def test_t13_data_survives_restart(db_path):
 
 def test_users_directory(client):
     assert client.get("/users").json() == [{"id": 1, "name": "Agent A"}, {"id": 2, "name": "Agent B"}]
+
+
+# --- Зріз B ----------------------------------------------------------------------
+
+
+def set_status(client, issue_id, value):
+    return client.patch(f"/issues/{issue_id}/status", json={"status": value})
+
+
+def test_t07_partial_patch_keeps_missing_fields(client):
+    """T07, AC-03-01, PU-01, PU-02."""
+    issue = create(client, title="Login fails", description="x")
+    r = client.patch(f"/issues/{issue['id']}", json={"priority": "high"})
+    assert r.status_code == 200
+    assert r.json() == {**issue, "priority": "high"}
+
+
+@pytest.mark.parametrize("body", [{"title": None}, {"priority": None}, {"description": None}])
+def test_t07_null_for_non_nullable_fields_rejected(client, body):
+    """T07, PU-04."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json=body)
+    assert r.status_code == 422
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+def test_patch_mixed_valid_and_invalid_is_atomic(client):
+    """AC-03-02, PU-07: жодна зміна не зберігається."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json={"title": "New title", "priority": "urgent"})
+    assert r.status_code == 422
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+
+
+def test_t08_assign_and_unassign(client):
+    """T08, AC-05-01, AC-05-02, PU-03."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json={"assignee_id": 2})
+    assert r.status_code == 200 and r.json()["assignee_id"] == 2
+    r = client.patch(f"/issues/{issue['id']}", json={"assignee_id": None})
+    assert r.status_code == 200 and r.json()["assignee_id"] is None
+
+
+@pytest.mark.parametrize("value", [3, 0, "1", True])
+def test_t08_unknown_assignee_rejected(client, value):
+    """T08, AC-05-03."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json={"assignee_id": value})
+    assert r.status_code == 422
+    assert fields(r) == ["assignee_id"]
+
+
+def test_t09_allowed_transitions_and_repeat(client):
+    """T09, AC-04-01, AC-04-03, AC-04-04."""
+    a = create(client)
+    assert set_status(client, a["id"], "IN_PROGRESS").json()["status"] == "IN_PROGRESS"
+    r = set_status(client, a["id"], "IN_PROGRESS")
+    assert r.status_code == 200 and r.json()["status"] == "IN_PROGRESS"
+    assert set_status(client, a["id"], "CLOSED").json()["status"] == "CLOSED"
+    assert set_status(client, a["id"], "CLOSED").status_code == 200
+    b = create(client, title="Close directly")
+    assert set_status(client, b["id"], "CLOSED").status_code == 200
+
+
+def test_t10_closed_cannot_reopen(client):
+    """T10, AC-04-02, ST-07."""
+    issue = create(client)
+    set_status(client, issue["id"], "CLOSED")
+    r = set_status(client, issue["id"], "OPEN")
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "INVALID_TRANSITION"
+    assert client.get(f"/issues/{issue['id']}").json()["status"] == "CLOSED"
+
+
+def test_in_progress_cannot_go_back_and_unknown_status(client):
+    """AC-04-05, ST-04."""
+    issue = create(client)
+    set_status(client, issue["id"], "IN_PROGRESS")
+    assert set_status(client, issue["id"], "OPEN").status_code == 409
+    assert set_status(client, issue["id"], "DONE").status_code == 422
+
+
+def test_closed_issue_cannot_be_edited(client):
+    """AC-03-04, PU-09."""
+    issue = create(client)
+    set_status(client, issue["id"], "CLOSED")
+    r = client.patch(f"/issues/{issue['id']}", json={"priority": "low"})
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "ISSUE_CLOSED"
+
+
+@pytest.mark.parametrize("body", [{}, {"foo": "bar"}, {"status": "CLOSED"}])
+def test_t14_empty_unknown_or_status_field_rejected(client, body):
+    """T14, AC-03-03, PU-05, PU-06."""
+    issue = create(client)
+    r = client.patch(f"/issues/{issue['id']}", json=body)
+    assert r.status_code == 422
+    assert client.get(f"/issues/{issue['id']}").json() == issue

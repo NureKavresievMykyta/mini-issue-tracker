@@ -4,8 +4,8 @@ import sqlite3
 from datetime import datetime, timezone
 
 from app import database as db
-from app.errors import IssueNotFound
-from app.schemas import CommentCreate, IssueCreate
+from app.errors import InvalidTransition, IssueClosed, IssueNotFound
+from app.schemas import CommentCreate, IssueCreate, IssueUpdate
 
 
 def now_utc() -> str:
@@ -46,3 +46,33 @@ def add_comment(conn: sqlite3.Connection, issue_id: int, data: CommentCreate) ->
 def list_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
     get_issue(conn, issue_id)  # ER-01
     return db.fetch_comments(conn, issue_id)
+
+
+# §8.1: дозволені переходи (ST-02, ST-03, ST-06); повторення поточного статусу — без змін (BR-04)
+ALLOWED_TRANSITIONS = {
+    ("OPEN", "IN_PROGRESS"),
+    ("OPEN", "CLOSED"),
+    ("IN_PROGRESS", "CLOSED"),
+}
+
+
+def change_status(conn: sqlite3.Connection, issue_id: int, new_status: str) -> dict:
+    issue = get_issue(conn, issue_id)  # ER-01
+    current = issue["status"]
+    if new_status == current:  # ST-01, ST-05, ST-09
+        return issue
+    if (current, new_status) not in ALLOWED_TRANSITIONS:  # ST-04, ST-07, ST-08
+        raise InvalidTransition(issue_id, current, new_status)
+    with conn:
+        db.update_issue_fields(conn, issue_id, {"status": new_status})
+    return get_issue(conn, issue_id)
+
+
+def update_issue(conn: sqlite3.Connection, issue_id: int, data: IssueUpdate) -> dict:
+    """PU-01…PU-09: форма вже перевірена схемою; тут — існування, стан і атомарний запис."""
+    issue = get_issue(conn, issue_id)  # ER-01
+    if issue["status"] == "CLOSED":  # PU-09, D-08
+        raise IssueClosed(issue_id)
+    with conn:
+        db.update_issue_fields(conn, issue_id, data.changes())
+    return get_issue(conn, issue_id)

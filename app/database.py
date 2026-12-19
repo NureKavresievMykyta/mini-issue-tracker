@@ -111,3 +111,15 @@ def fetch_comments(conn: sqlite3.Connection, issue_id: int) -> list[dict]:
         f"SELECT {COMMENT_COLUMNS} FROM comments WHERE issue_id = ? ORDER BY created_at, id", (issue_id,)
     )
     return [dict(r) for r in rows]
+
+
+UPDATABLE_COLUMNS = ("title", "description", "priority", "assignee_id", "status")
+
+
+def update_issue_fields(conn: sqlite3.Connection, issue_id: int, changes: dict) -> None:
+    """Один UPDATE для всіх переданих полів; назви колонок — лише з білого списку."""
+    columns = [c for c in changes if c in UPDATABLE_COLUMNS]
+    if not columns:
+        return
+    assignments = ", ".join(f"{c} = ?" for c in columns)
+    conn.execute(f"UPDATE issues SET {assignments} WHERE id = ?", (*[changes[c] for c in columns], issue_id))
