@@ -76,8 +76,8 @@ def fetch_users(conn: sqlite3.Connection) -> list[dict]:
 def insert_issue(conn: sqlite3.Connection, title: str, description: str, priority: str, created_at: str) -> int:
     cur = conn.execute(
         "INSERT INTO issues (title, description, status, priority, assignee_id, created_at) "
-        f"VALUES ('{title}', ?, 'OPEN', ?, NULL, ?)",
-        (description, priority, created_at),
+        "VALUES (?, ?, 'OPEN', ?, NULL, ?)",
+        (title, description, priority, created_at),
     )
     return cur.lastrowid
 
