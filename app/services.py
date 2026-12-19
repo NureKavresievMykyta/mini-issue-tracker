@@ -72,6 +72,7 @@ ALLOWED_TRANSITIONS = {
     ("OPEN", "IN_PROGRESS"),
     ("OPEN", "CLOSED"),
     ("IN_PROGRESS", "CLOSED"),
+    ("CLOSED", "OPEN"),
 }
 
 
