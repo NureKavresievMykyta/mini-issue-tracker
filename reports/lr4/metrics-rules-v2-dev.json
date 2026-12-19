@@ -1,0 +1,18 @@
+{
+  "run_id": "rules-v2-dev",
+  "dataset": "data/triage-dev.jsonl",
+  "n": 4,
+  "provider": "disabled",
+  "algorithm": "basic",
+  "accuracy_category": "4/4 = 100.0 %",
+  "accuracy_priority": "4/4 = 100.0 %",
+  "accuracy_both": "4/4 = 100.0 %",
+  "hit_at_2": "4/4 = 100.0 %",
+  "schema_valid_share": "N/A",
+  "provider_calls": 0,
+  "fallback_share": "4/4 = 100.0 %",
+  "latency_ms_median": 0.0,
+  "latency_ms_max": 3,
+  "latency_measurements": 4,
+  "errors": []
+}

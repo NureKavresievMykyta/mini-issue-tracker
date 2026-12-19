@@ -1,0 +1,8 @@
+run rules-v2: n=20 provider=disabled algorithm=basic
+  accuracy_category: 20/20 = 100.0 %
+  accuracy_priority: 20/20 = 100.0 %
+  accuracy_both: 20/20 = 100.0 %
+  hit_at_2: 20/20 = 100.0 %
+  schema_valid_share: N/A
+  fallback_share: 20/20 = 100.0 %
+  latency_ms: median=0.0 max=2 n=20

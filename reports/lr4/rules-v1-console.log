@@ -1,0 +1,15 @@
+run rules-v1: n=20 provider=disabled algorithm=basic
+  accuracy_category: 18/20 = 90.0 %
+  accuracy_priority: 14/20 = 70.0 %
+  accuracy_both: 13/20 = 65.0 %
+  hit_at_2: 19/20 = 95.0 %
+  schema_valid_share: N/A
+  fallback_share: 20/20 = 100.0 %
+  latency_ms: median=0.0 max=1 n=20
+  ERROR TRI-02: expected frontend/medium, got other/medium, cards ['C-OTHER']
+  ERROR TRI-05: expected frontend/low, got frontend/medium, cards ['C-FRONTEND']
+  ERROR TRI-10: expected backend/low, got backend/medium, cards ['C-BACKEND']
+  ERROR TRI-15: expected account/low, got account/medium, cards ['C-ACCOUNT']
+  ERROR TRI-16: expected other/low, got account/medium, cards ['C-ACCOUNT', 'C-OTHER']
+  ERROR TRI-19: expected other/high, got other/medium, cards ['C-OTHER']
+  ERROR TRI-20: expected other/low, got other/medium, cards ['C-OTHER']

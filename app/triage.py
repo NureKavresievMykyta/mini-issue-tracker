@@ -16,7 +16,7 @@ from typing import Annotated, Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 PROMPT_VERSION = "prompt-v1"
-RULES_VERSION = "rules-v1"
+RULES_VERSION = "rules-v2"
 MAX_RAW_BYTES = 4096
 CATEGORY_ORDER = ("account", "backend", "frontend", "other")
 CARD_IDS = ("C-ACCOUNT", "C-BACKEND", "C-FRONTEND", "C-OTHER")
@@ -93,8 +93,15 @@ def load_cards(path: Path = DEFAULT_CARDS_PATH) -> dict[str, Card]:
 
 
 def _score(text: str, keywords: tuple[str, ...]) -> int:
-    """Кількість збігів ключових слів або їхніх початків на межі слова."""
-    return sum(len(re.findall(r"(?<!\w)" + re.escape(k.lower()), text)) for k in keywords)
+    """Кількість збігів ключових слів або їхніх початків на межі слова.
+
+    Короткі ключі (< 4 символів, напр. api, sql) рахуються лише як ціле слово: «API_KEY» не дає збігу з «api».
+    """
+    total = 0
+    for k in keywords:
+        pattern = r"(?<!\w)" + re.escape(k.lower()) + (r"(?!\w)" if len(k) < 4 else "")
+        total += len(re.findall(pattern, text))
+    return total
 
 
 def card_scores(title: str, description: str, cards: dict[str, Card]) -> dict[str, int]:
@@ -117,7 +124,7 @@ _HIGH = [
     r"порушенн\w* (?:контролю |розмежування )?доступу",
     r"чуж\w* приватн",
 ]
-_ALL_USERS = r"(?:всіх|усіх|всі|усі) користувач"
+_ALL_USERS = r"(?:всіх|усіх|всі|усі|всім|усім) користувач"
 _NO_WORKAROUND = r"(?:обхідного шляху немає|без обхідного шляху|альтернативи немає|немає іншого способу|неможливо)"
 _LOW = [
     r"косметич",
@@ -127,8 +134,13 @@ _LOW = [
     r"просимо додати",
     r"(?:усі|всі) дії працюють",
     r"функції працюють",
-    r"збоїв немає",
-    r"зміщу",
+    r"збоїв[^.;]*немає",
+    r"несправностей немає",
+    r"хотілося б",
+    r"помилк\w* в назві",
+    r"зміщ",
+    r"(?:робота|функції|дії|доступ)[^.;]*не порушен",
+    r"(?<!не )працюють",
 ]
 
 
