@@ -1,0 +1,20 @@
+== mini-issue-tracker 533a3f4
+M1-check: reopen -> 409 | GET status: CLOSED
+M2-check: PATCH -> 422 | GET priority: medium assignee: 1
+M3-check: POST 'Save button' -> 201 | GET title: 'Save button'
+M3-check: POST "O'Brien" -> 201 | GET title: "O'Brien"
+== m1 07b8e5d
+M1-check: reopen -> 200 | GET status: OPEN
+M2-check: PATCH -> 422 | GET priority: medium assignee: 1
+M3-check: POST 'Save button' -> 201 | GET title: 'Save button'
+M3-check: POST "O'Brien" -> 201 | GET title: "O'Brien"
+== m2 90a3eb4
+M1-check: reopen -> 409 | GET status: CLOSED
+M2-check: PATCH -> 422 | GET priority: high assignee: 1
+M3-check: POST 'Save button' -> 201 | GET title: 'Save button'
+M3-check: POST "O'Brien" -> 201 | GET title: "O'Brien"
+== m3 42155ad
+M1-check: reopen -> 409 | GET status: CLOSED
+M2-check: PATCH -> 422 | GET priority: medium assignee: 1
+M3-check: POST 'Save button' -> 201 | GET title: 'Save button'
+M3-check: POST "O'Brien" -> 500 | GET title: None
