@@ -34,7 +34,8 @@ def get_issue(conn: sqlite3.Connection, issue_id: int) -> dict:
 def matches_status(issue: dict, value: str | None) -> bool:
     """Чистий предикат фільтра status: None — не фільтрувати, інакше точне порівняння (BR-07).
 
-    Написано AI-агентом: гілку «без AI» мікроексперименту студент не завершив (docs/experiment-lr2.csv).
+    Варіант студента з гілки «без AI» після виправлення синтаксису; збігається з AI-варіантом
+    (обидва — у docs/experiment-lr2.csv).
     """
     return value is None or issue["status"] == value
 
